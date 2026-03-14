@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DARKROAST — Single Origin Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #0a0705;
+    --dark:    #120e0a;
+    --roast:   #1e1410;
+    --brown:   #2e1f0f;
+    --amber:   #c8832a;
+    --gold:    #e8a84a;
+    --cream:   #f5ead8;
+    --white:   #fdf8f2;
+    --muted:   #7a6a58;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-serif:   'Cormorant Garamond', serif;
+    --font-body:    'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--amber);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform .1s ease, width .2s, height .2s, background .2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,131,42,.45);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform .18s ease, width .25s, height .25s, border-color .2s;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 6px; height: 6px; }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 52px; height: 52px; border-color: var(--amber); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 60px;
+    background: linear-gradient(to bottom, rgba(10,7,5,.92) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    letter-spacing: .12em;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .25s;
+  }
+  .nav-links a:hover { color: var(--amber); }
+  .nav-cta {
+    font-family: var(--font-body);
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--amber);
+    border: none;
+    padding: 11px 26px;
+    cursor: none;
+    transition: background .25s, transform .2s;
+  }
+  .nav-cta:hover { background: var(--gold); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(46,31,15,.9) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,131,42,.08) 0%, transparent 60%),
+      linear-gradient(135deg, var(--black) 0%, #140e08 50%, var(--roast) 100%);
+    z-index: 0;
+  }
+
+  /* Animated grain */
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: .6;
+    pointer-events: none;
+    animation: grain 8s steps(10) infinite;
+  }
+  @keyframes grain {
+    0%,100% { transform: translate(0,0); }
+    10%      { transform: translate(-2%,-3%); }
+    20%      { transform: translate(3%,2%); }
+    30%      { transform: translate(-1%,4%); }
+    40%      { transform: translate(4%,-1%); }
+    50%      { transform: translate(-3%,3%); }
+    60%      { transform: translate(2%,-4%); }
+    70%      { transform: translate(-4%,1%); }
+    80%      { transform: translate(3%,3%); }
+    90%      { transform: translate(-2%,-2%); }
+  }
+
+  .hero-left {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 140px 60px 80px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 32px;
+    opacity: 0; animation: fadeUp .8s .2s forwards;
+  }
+  .hero-badge::before {
+    content: '';
+    display: block; width: 32px; height: 1px;
+    background: var(--amber);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 9vw, 10rem);
+    line-height: .92;
+    letter-spacing: .04em;
+    color: var(--cream);
+    opacity: 0; animation: fadeUp .9s .35s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-family: var(--font-serif);
+    color: var(--amber);
+    font-size: .72em;
+    display: block;
+    letter-spacing: .01em;
+  }
+
+  .hero-sub {
+    max-width: 380px;
+    margin-top: 28px;
+    font-size: .95rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.75;
+    opacity: 0; animation: fadeUp .9s .5s forwards;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 28px;
+    margin-top: 52px;
+    opacity: 0; animation: fadeUp .9s .65s forwards;
+  }
+  .btn-primary {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: .8rem; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--black);
+    background: var(--amber);
+    padding: 16px 38px;
+    text-decoration: none;
+    transition: background .25s, transform .2s, box-shadow .25s;
+    box-shadow: 0 0 0 0 rgba(200,131,42,0);
+  }
+  .btn-primary:hover {
+    background: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(200,131,42,.35);
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: .8rem; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none;
+    transition: color .25s;
+  }
+  .btn-ghost::after {
+    content: '→';
+    transition: transform .25s;
+  }
+  .btn-ghost:hover { color: var(--amber); }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-stats {
+    display: flex; gap: 48px;
+    margin-top: 72px; padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    opacity: 0; animation: fadeUp .9s .8s forwards;
+  }
+  .stat-num {
+    font-family: var(--font-serif);
+    font-size: 2.4rem; font-weight: 300;
+    color: var(--amber); line-height: 1;
+  }
+  .stat-label {
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin-top: 6px;
+  }
+
+  .hero-right {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    padding: 120px 60px 80px 0;
+    opacity: 0; animation: fadeIn 1.2s .4s forwards;
+  }
+
+  /* Coffee cup illustration */
+  .coffee-visual {
+    position: relative; width: 340px; height: 420px;
+  }
+  .coffee-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(200,131,42,.15);
+  }
+  .ring-1 { width: 320px; height: 320px; top: 50px; left: 10px; animation: rotate 28s linear infinite; }
+  .ring-2 { width: 240px; height: 240px; top: 90px; left: 50px; animation: rotate 20s linear infinite reverse; }
+  .ring-3 { width: 160px; height: 160px; top: 130px; left: 90px; border-color: rgba(200,131,42,.3); animation: rotate 14s linear infinite; }
+
+  .ring-1::before, .ring-2::before, .ring-3::before {
+    content: '';
+    position: absolute; top: -3px; left: 50%;
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    transform: translateX(-50%);
+  }
+
+  .cup-wrap {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .cup-svg {
+    width: 110px;
+    filter: drop-shadow(0 20px 50px rgba(200,131,42,.35));
+  }
+  .steam {
+    display: flex; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .steam-line {
+    width: 2px; height: 28px;
+    background: linear-gradient(to top, rgba(200,131,42,.6), transparent);
+    border-radius: 2px;
+    animation: steam 2s ease-in-out infinite;
+  }
+  .steam-line:nth-child(2) { animation-delay: .4s; height: 22px; }
+  .steam-line:nth-child(3) { animation-delay: .8s; height: 26px; }
+  @keyframes steam {
+    0%, 100% { transform: translateY(0) scaleX(1); opacity: .8; }
+    50% { transform: translateY(-10px) scaleX(1.4); opacity: .3; }
+  }
+
+  .origin-tag {
+    position: absolute;
+    top: 30px; right: -20px;
+    background: rgba(200,131,42,.12);
+    border: 1px solid rgba(200,131,42,.3);
+    padding: 12px 20px;
+    font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--amber);
+    backdrop-filter: blur(8px);
+  }
+  .origin-tag strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.4rem; font-weight: 300; font-style: italic;
+    color: var(--cream); letter-spacing: 0; text-transform: none;
+    margin-top: 2px;
+  }
+  .roast-tag {
+    position: absolute;
+    bottom: 60px; left: -30px;
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .roast-label {
+    font-size: .68rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .roast-bar {
+    width: 120px; height: 4px;
+    background: rgba(255,255,255,.08);
+    border-radius: 2px; overflow: hidden;
+  }
+  .roast-fill {
+    width: 80%; height: 100%;
+    background: linear-gradient(to right, var(--amber), var(--gold));
+    animation: fillBar 1.5s 1s ease forwards;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes fillBar { to { transform: scaleX(1); } }
+
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ─── MARQUEE ─── */
+  .marquee-wrap {
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    padding: 18px 0;
+    overflow: hidden;
+    background: var(--roast);
+  }
+  .marquee-track {
+    display: flex; gap: 60px;
+    width: max-content;
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-item {
+    display: flex; align-items: center; gap: 22px; white-space: nowrap;
+    font-size: .72rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .marquee-item span { color: var(--amber); font-size: .8rem; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ─── ORIGINS ─── */
+  .section {
+    padding: 120px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    display: flex; align-items: center; gap: 14px;
+    font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 24px;
+  }
+  .section-tag::before {
+    content: ''; display: block; width: 24px; height: 1px; background: var(--amber);
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    font-weight: 300; line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 60px;
+  }
+  .section-title em { color: var(--amber); font-style: italic; }
+
+  .origins-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .origin-card {
+    position: relative;
+    padding: 44px 36px;
+    background: var(--roast);
+    overflow: hidden;
+    transition: background .3s;
+    cursor: none;
+  }
+  .origin-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(to right, var(--amber), var(--gold));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .35s ease;
+  }
+  .origin-card:hover { background: #231910; }
+  .origin-card:hover::before { transform: scaleX(1); }
+
+  .origin-num {
+    font-family: var(--font-display);
+    font-size: 5rem; line-height: 1;
+    color: rgba(200,131,42,.12);
+    margin-bottom: 20px;
+    transition: color .3s;
+  }
+  .origin-card:hover .origin-num { color: rgba(200,131,42,.22); }
+
+  .origin-name {
+    font-family: var(--font-serif);
+    font-size: 1.8rem; font-weight: 300; font-style: italic;
+    color: var(--cream); margin-bottom: 8px;
+  }
+  .origin-region {
+    font-size: .72rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 20px;
+  }
+  .origin-desc {
+    font-size: .88rem; font-weight: 300;
+    color: var(--muted); line-height: 1.75;
+  }
+  .origin-notes {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 28px;
+  }
+  .note-tag {
+    font-size: .68rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--amber);
+    border: 1px solid rgba(200,131,42,.25);
+    padding: 5px 12px;
+  }
+
+  /* ─── PROCESS ─── */
+  .process-section {
+    background: var(--roast);
+    padding: 120px 0;
+  }
+  .process-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 60px;
+  }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px; margin-top: 64px;
+  }
+  .process-step {
+    padding: 44px 32px;
+    background: var(--dark);
+    position: relative;
+  }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 3.5rem; color: var(--amber);
+    line-height: 1; margin-bottom: 24px;
+  }
+  .step-title {
+    font-family: var(--font-serif);
+    font-size: 1.3rem; font-weight: 300; font-style: italic;
+    color: var(--cream); margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: .85rem; font-weight: 300;
+    color: var(--muted); line-height: 1.7;
+  }
+  .step-arrow {
+    position: absolute; top: 44px; right: -18px; z-index: 2;
+    font-size: 1.2rem; color: rgba(200,131,42,.4);
+  }
+
+  /* ─── CTA BANNER ─── */
+  .cta-banner {
+    margin: 0;
+    padding: 100px 60px;
+    background:
+      radial-gradient(ellipse 80% 100% at 50% 50%, rgba(200,131,42,.12) 0%, transparent 70%),
+      var(--dark);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-banner::before {
+    content: 'DARKROAST';
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 18vw;
+    color: rgba(200,131,42,.04);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: .1em;
+  }
+  .cta-label {
+    display: inline-block;
+    font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 24px;
+  }
+  .cta-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 300; line-height: 1.15;
+    color: var(--cream);
+    margin-bottom: 20px;
+  }
+  .cta-title em { font-style: italic; color: var(--amber); }
+  .cta-sub {
+    font-size: .95rem; font-weight: 300;
+    color: var(--muted); max-width: 440px; margin: 0 auto 52px;
+    line-height: 1.75;
+  }
+  .cta-actions { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--black);
+    padding: 60px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 24px;
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem; letter-spacing: .1em;
+    color: var(--cream);
+  }
+  .footer-logo span { color: var(--amber); }
+  .footer-links { display: flex; gap: 28px; list-style: none; }
+  .footer-links a {
+    font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color .25s;
+  }
+  .footer-links a:hover { color: var(--amber); }
+  .footer-copy {
+    font-size: .72rem; color: rgba(122,106,88,.5);
+    letter-spacing: .06em;
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .75s ease, transform .75s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* ─── SOCIAL GRID ─── */
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .social-card {
+    display: flex; align-items: center; gap: 20px;
+    padding: 28px 32px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: background .25s, border-color .25s, transform .2s;
+    cursor: none;
+  }
+  .social-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .social-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.15); }
+  .social-card:hover::before { opacity: 1; }
+
+  .whatsapp::before    { background: rgba(37,211,102,.08); }
+  .instagram::before   { background: rgba(228,64,95,.08); }
+  .facebook::before    { background: rgba(24,119,242,.08); }
+  .tiktok::before      { background: rgba(255,255,255,.05); }
+
+  .whatsapp  .social-icon { color: #25d366; }
+  .instagram .social-icon { color: #e4405f; }
+  .facebook  .social-icon { color: #1877f2; }
+  .tiktok    .social-icon { color: #f0f0f0; }
+
+  .social-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+    position: relative; z-index: 1;
+  }
+  .social-icon svg { width: 22px; height: 22px; }
+
+  .social-info { flex: 1; position: relative; z-index: 1; text-align: left; }
+  .social-name {
+    font-family: var(--font-body);
+    font-size: .95rem; font-weight: 500;
+    color: var(--cream); letter-spacing: .02em;
+  }
+  .social-handle {
+    font-size: .78rem; font-weight: 300;
+    color: var(--muted); margin-top: 2px; letter-spacing: .03em;
+  }
+  .social-arrow {
+    font-size: 1rem; color: var(--muted);
+    position: relative; z-index: 1;
+    transition: transform .25s, color .25s;
+  }
+  .social-card:hover .social-arrow { transform: translateX(4px); color: var(--cream); }
+
+  /* ─── FOOTER SOCIALS ─── */
+  .footer-socials { display: flex; gap: 14px; align-items: center; }
+  .footer-social-btn {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 50%;
+    color: var(--muted);
+    text-decoration: none;
+    transition: border-color .25s, color .25s, background .25s;
+    cursor: none;
+  }
+  .footer-social-btn svg { width: 16px; height: 16px; }
+  .footer-social-btn:hover { border-color: var(--amber); color: var(--amber); background: rgba(200,131,42,.08); }
+
+  /* ─── FLOATING WHATSAPP ─── */
+  .whatsapp-float {
+    position: fixed; bottom: 32px; right: 32px; z-index: 200;
+    display: flex; align-items: center; gap: 12px;
+    background: #25d366;
+    color: #fff;
+    text-decoration: none;
+    padding: 14px 22px 14px 18px;
+    border-radius: 50px;
+    box-shadow: 0 8px 32px rgba(37,211,102,.4);
+    font-size: .8rem; font-weight: 500; letter-spacing: .06em;
+    animation: floatIn .6s 1.5s both;
+    transition: transform .25s, box-shadow .25s;
+    cursor: none;
+  }
+  .whatsapp-float svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .whatsapp-float:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(37,211,102,.5);
+  }
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 28px; }
+    .nav-links, .nav-cta { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 120px 28px 80px; }
+    .section { padding: 80px 28px; }
+    .origins-grid, .process-steps { grid-template-columns: 1fr; }
+    footer { padding: 40px 28px; flex-direction: column; align-items: flex-start; }
+    .social-grid { grid-template-columns: 1fr; }
+    .whatsapp-float span { display: none; }
+    .whatsapp-float { padding: 14px; border-radius: 50%; }
+    .cta-banner { padding: 80px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">DARK<span>ROAST</span></a>
+  <ul class="nav-links">
+    <li><a href="#origins">Origins</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="nav-cta">Order Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-left">
+    <div class="hero-badge">Single Origin · Small Batch</div>
+    <h1 class="hero-title">
+      BLACK<br>
+      <em>like the</em><br>
+      SOUL
+    </h1>
+    <p class="hero-sub">
+      Sourced from the world's most remote highlands. Roasted in small batches to honor every bean's origin story.
+    </p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-primary">Explore Blends</a>
+      <a href="#origins" class="btn-ghost">Our Origins</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">14</div>
+        <div class="stat-label">Origins</div>
+      </div>
+      <div>
+        <div class="stat-num">48h</div>
+        <div class="stat-label">Roast to Ship</div>
+      </div>
+      <div>
+        <div class="stat-num">3×</div>
+        <div class="stat-label">Award Winner</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="coffee-visual">
+      <div class="coffee-ring ring-1"></div>
+      <div class="coffee-ring ring-2"></div>
+      <div class="coffee-ring ring-3"></div>
+
+      <div class="cup-wrap">
+        <div class="steam">
+          <div class="steam-line"></div>
+          <div class="steam-line"></div>
+          <div class="steam-line"></div>
+        </div>
+        <!-- Cup SVG -->
+        <svg class="cup-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="32" rx="28" ry="8" fill="#1e1410" stroke="#c8832a" stroke-width="1.2"/>
+          <ellipse cx="50" cy="32" rx="22" ry="5.5" fill="#2e1a08" opacity=".9"/>
+          <!-- Liquid shimmer -->
+          <ellipse cx="50" cy="32" rx="18" ry="4" fill="#5a3010" opacity=".7"/>
+          <path d="M22 32 L27 75 Q28 82 50 82 Q72 82 73 75 L78 32" fill="#1e1410" stroke="#c8832a" stroke-width="1"/>
+          <path d="M78 42 Q90 42 90 52 Q90 62 78 62" stroke="#c8832a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <!-- Logo on cup -->
+          <text x="50" y="60" text-anchor="middle" font-family="sans-serif" font-size="6" fill="#c8832a" opacity=".5" letter-spacing="1">DR</text>
+          <!-- Saucer -->
+          <ellipse cx="50" cy="84" rx="32" ry="6" fill="#150f09" stroke="#c8832a" stroke-width=".8" opacity=".8"/>
+          <ellipse cx="50" cy="84" rx="24" ry="3.5" fill="#1e1410"/>
+        </svg>
+      </div>
+
+      <div class="origin-tag">
+        Origin
+        <strong>Ethiopia</strong>
+      </div>
+
+      <div class="roast-tag">
+        <div class="roast-label">Roast Level</div>
+        <div class="roast-bar"><div class="roast-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>✦</span> Ethiopia Yirgacheffe</div>
+    <div class="marquee-item"><span>✦</span> Colombia Huila</div>
+    <div class="marquee-item"><span>✦</span> Guatemala Antigua</div>
+    <div class="marquee-item"><span>✦</span> Kenya AA</div>
+    <div class="marquee-item"><span>✦</span> Yemen Mocha</div>
+    <div class="marquee-item"><span>✦</span> Panama Geisha</div>
+    <div class="marquee-item"><span>✦</span> Indonesia Sumatra</div>
+    <div class="marquee-item"><span>✦</span> Brazil Cerrado</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item"><span>✦</span> Ethiopia Yirgacheffe</div>
+    <div class="marquee-item"><span>✦</span> Colombia Huila</div>
+    <div class="marquee-item"><span>✦</span> Guatemala Antigua</div>
+    <div class="marquee-item"><span>✦</span> Kenya AA</div>
+    <div class="marquee-item"><span>✦</span> Yemen Mocha</div>
+    <div class="marquee-item"><span>✦</span> Panama Geisha</div>
+    <div class="marquee-item"><span>✦</span> Indonesia Sumatra</div>
+    <div class="marquee-item"><span>✦</span> Brazil Cerrado</div>
+  </div>
+</div>
+
+<!-- ORIGINS -->
+<section class="section" id="origins">
+  <div class="section-tag reveal">Our Origins</div>
+  <h2 class="section-title reveal">Where every cup<br><em>begins its journey</em></h2>
+  <div class="origins-grid">
+    <div class="origin-card reveal">
+      <div class="origin-num">01</div>
+      <div class="origin-name">Yirgacheffe</div>
+      <div class="origin-region">Ethiopia · 1,800m altitude</div>
+      <p class="origin-desc">Sun-dried naturals from the birthplace of coffee itself. These beans carry the weight of ten thousand years of cultivation.</p>
+      <div class="origin-notes">
+        <span class="note-tag">Jasmine</span>
+        <span class="note-tag">Blueberry</span>
+        <span class="note-tag">Dark Honey</span>
+      </div>
+    </div>
+    <div class="origin-card reveal">
+      <div class="origin-num">02</div>
+      <div class="origin-name">Huila</div>
+      <div class="origin-region">Colombia · 1,600m altitude</div>
+      <p class="origin-desc">Washed lots from family farms tucked into the Andean valleys. Clean, precise, and vibrant with every sip.</p>
+      <div class="origin-notes">
+        <span class="note-tag">Red Plum</span>
+        <span class="note-tag">Caramel</span>
+        <span class="note-tag">Almond</span>
+      </div>
+    </div>
+    <div class="origin-card reveal">
+      <div class="origin-num">03</div>
+      <div class="origin-name">Geisha</div>
+      <div class="origin-region">Panama · 1,900m altitude</div>
+      <p class="origin-desc">Rare, celebrated, and ephemeral. A cup of Geisha is a moment outside of ordinary time — delicate and haunting.</p>
+      <div class="origin-notes">
+        <span class="note-tag">Bergamot</span>
+        <span class="note-tag">Peach</span>
+        <span class="note-tag">Tea Rose</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="process-inner">
+    <div class="section-tag reveal">How We Work</div>
+    <h2 class="section-title reveal">From seed to<br><em>ceremony</em></h2>
+    <div class="process-steps">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Sourced Direct</div>
+        <p class="step-desc">We visit every farm. No middlemen, no compromises. We pay above fair-trade rates — always.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">02</div>
+        <div class="step-title">Cupped & Scored</div>
+        <p class="step-desc">Every lot is blind-cupped by our team. Only 87+ SCA scores make the cut.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">03</div>
+        <div class="step-title">Small-Batch Roasted</div>
+        <p class="step-desc">Roasted to order in 12kg batches on our vintage Probat. Rested 72 hours before shipping.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">04</div>
+        <div class="step-title">At Your Door</div>
+        <p class="step-desc">Valve-sealed, nitrogen-flushed bags. At your door within 48 hours of roasting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner" id="shop">
+  <div class="cta-label">Find Us & Order Now</div>
+  <h2 class="cta-title reveal">Talk to us.<br><em>We're one tap away.</em></h2>
+  <p class="cta-sub reveal">Order directly, ask questions, or just say hello — pick your favourite channel below.</p>
+
+  <div class="social-grid reveal">
+
+    <!-- WhatsApp -->
+    <a href="https://wa.me/YOUR_NUMBER" target="_blank" class="social-card whatsapp">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      </div>
+      <div class="social-info">
+        <div class="social-name">WhatsApp</div>
+        <div class="social-handle">Order directly</div>
+      </div>
+      <div class="social-arrow">→</div>
+    </a>
+
+    <!-- Instagram -->
+    <a href="https://instagram.com/YOUR_HANDLE" target="_blank" class="social-card instagram">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+      </div>
+      <div class="social-info">
+        <div class="social-name">Instagram</div>
+        <div class="social-handle">@darkroast.coffee</div>
+      </div>
+      <div class="social-arrow">→</div>
+    </a>
+
+    <!-- Facebook -->
+    <a href="https://facebook.com/YOUR_PAGE" target="_blank" class="social-card facebook">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </div>
+      <div class="social-info">
+        <div class="social-name">Facebook</div>
+        <div class="social-handle">DarkRoast Coffee</div>
+      </div>
+      <div class="social-arrow">→</div>
+    </a>
+
+    <!-- TikTok -->
+    <a href="https://tiktok.com/@YOUR_HANDLE" target="_blank" class="social-card tiktok">
+      <div class="social-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+      </div>
+      <div class="social-info">
+        <div class="social-name">TikTok</div>
+        <div class="social-handle">@darkroast</div>
+      </div>
+      <div class="social-arrow">→</div>
+    </a>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">DARK<span>ROAST</span></div>
+  <div class="footer-socials">
+    <a href="https://wa.me/YOUR_NUMBER" target="_blank" class="footer-social-btn" aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+    </a>
+    <a href="https://instagram.com/YOUR_HANDLE" target="_blank" class="footer-social-btn" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+    </a>
+    <a href="https://facebook.com/YOUR_PAGE" target="_blank" class="footer-social-btn" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+    <a href="https://tiktok.com/@YOUR_HANDLE" target="_blank" class="footer-social-btn" aria-label="TikTok">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+    </a>
+  </div>
+  <div class="footer-copy">© 2025 DarkRoast. All rights reserved.</div>
+</footer>
+
+<!-- FLOATING WHATSAPP BUTTON -->
+<a href="https://wa.me/YOUR_NUMBER" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+  <span>Order via WhatsApp</span>
+</a>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function loop() {
+    rx += (mx - rx) * .18;
+    ry += (my - ry) * .18;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  })();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Nav scroll effect
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(10,7,5,.96)'
+      : 'linear-gradient(to bottom, rgba(10,7,5,.92) 0%, transparent 100%)';
+  });
+</script>
+</body>
+</html>
